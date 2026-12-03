@@ -2,6 +2,7 @@ local loginEvents = CreatureEvent("LoginEvents")
 function loginEvents.onLogin(player)
 	local events = {
 		"RookgaardAdvance",
+			"TutorialVocation",
 		--Quests
 		--Cults Of Tibia Quest
 		"HealthPillar",

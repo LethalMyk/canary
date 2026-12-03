@@ -1,3 +1,4 @@
+
 local chestRooms = {
 	entrances = {
 		[25010] = { destination = { x = 32054, y = 31883, z = 6 } },
@@ -25,6 +26,7 @@ function chestRoomTile.onStepIn(creature, item, position, fromPosition)
 	if not player then
 		return true
 	end
+
 	local chestRoomExit = chestRooms.exits[item.actionid]
 	if chestRoomExit then
 		if player:getVocation():getId() == chestRoomExit.vocation then
@@ -42,6 +44,7 @@ function chestRoomTile.onStepIn(creature, item, position, fromPosition)
 		end
 		return true
 	end
+
 	local chestRoomEntrance = chestRooms.entrances[item.actionid]
 	if chestRoomEntrance then
 		if player:getStorageValue(Storage.Dawnport.DoorVocation) == player:getVocation():getId() then
@@ -51,6 +54,7 @@ function chestRoomTile.onStepIn(creature, item, position, fromPosition)
 		end
 		return true
 	end
+
 	return true
 end
 
@@ -72,6 +76,7 @@ function templeStairs.onStepIn(creature, item, position, fromPosition)
 	if not player then
 		return true
 	end
+
 	if player:getStorageValue(Storage.Dawnport.DoorVocation) == player:getVocation():getId() then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You cannot go upstairs. You have chosen a vocation and must now leave for the Mainlands.")
 		player:teleportTo({ x = 32063, y = 31891, z = 6 }, true)
@@ -80,6 +85,7 @@ function templeStairs.onStepIn(creature, item, position, fromPosition)
 		player:teleportTo(fromPosition, true)
 		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	end
+
 	return true
 end
 
@@ -98,6 +104,7 @@ function tutorialTile.onStepIn(creature, item, position, fromPosition)
 	if player:getLastLoginSaved() == 0 then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Use these stairs to enter the Adventurer's Outpost on Dawnport.")
 		player:sendTutorial(1)
+
 		for i = 1, #effects do
 			Position({ x = 32075, y = 31900, z = 6 }):sendMagicEffect(effects[i])
 		end
@@ -110,6 +117,7 @@ tutorialTile:position({ x = 32069, y = 31901, z = 6 })
 tutorialTile:register()
 
 -- Before up stair on the first dawnport town
+-- Tutorial is displayed every time the player steps on any registered tile
 local tutorialTile1 = MoveEvent()
 
 function tutorialTile1.onStepIn(creature, item, position, fromPosition)
@@ -117,20 +125,23 @@ function tutorialTile1.onStepIn(creature, item, position, fromPosition)
 	if not player then
 		return true
 	end
-	if player:getStorageValue(Storage.Quest.U10_55.Dawnport.Questline) == 1 then
-		return true
-	end
-	if player:getStorageValue(Storage.Quest.U10_55.Dawnport.Questline) < 1 then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Welcome to Dawnport! Walk around and explore on your own, or talk to Inigo if you need directions.")
-		player:sendTutorial(2)
-		player:setStorageValue(Storage.Quest.U10_55.Dawnport.Questline, 1)
-		player:setStorageValue(Storage.Quest.U10_55.Dawnport.GoMain, 1)
-		player:setTown(Town(TOWNS_LIST.DAWNPORT))
-	end
+
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Welcome to Dawnport! Walk around and explore on your own, or talk to Inigo if you need directions.")
+	player:sendTutorial(2)
+
 	return true
 end
 
-tutorialTile1:position({ x = 32075, y = 31898, z = 5 })
+local positions = {
+    { x = 32096, y = 32215, z = 7 },
+    { x = 32097, y = 32215, z = 7 },
+    { x = 32098, y = 32215, z = 7 },
+}
+
+for i = 1, #positions do
+    tutorialTile1:position(positions[i])
+end
+
 tutorialTile1:register()
 
 -- Tutorial tile for not back to dawnport first town
@@ -141,12 +152,14 @@ function tutorialTile2.onStepIn(creature, item, position, fromPosition)
 	if not player then
 		return true
 	end
+
 	if item.itemid == 20344 then
 		player:teleportTo({ x = 32070, y = 31900, z = 6 }, true)
 	elseif item.itemid == 21374 then
 		player:teleportTo({ x = 32075, y = 31899, z = 5 }, true)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "<krrk> <krrrrrk> You move away hurriedly.")
 	end
+
 	return true
 end
 
@@ -161,11 +174,13 @@ function tutorialTile3.onStepIn(creature, item, position, fromPosition)
 	if not player then
 		return true
 	end
+
 	if player:getStorageValue(Storage.Dawnport.Tutorial) ~= 0 then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "To walk on STAIRS, use your arrow keys on your keyboard. You can also use them to walk in general.")
 		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 		player:setStorageValue(Storage.Dawnport.Tutorial, 0)
 	end
+
 	return true
 end
 
@@ -191,6 +206,7 @@ function tutorialTile4.onStepIn(creature, item, position, fromPosition)
 	if not player then
 		return true
 	end
+
 	if player:getStorageValue(Storage.Dawnport.MessageStair) < 1 then
 		player:sendTextMessage(
 			MESSAGE_EVENT_ADVANCE,
@@ -233,11 +249,13 @@ function cureTile.onStepIn(creature, item, position, fromPosition)
 	if not player then
 		return true
 	end
+
 	if player:getCondition(CONDITION_POISON) then
 		player:removeCondition(CONDITION_POISON)
 		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You are cured.")
 	end
+
 	return true
 end
 

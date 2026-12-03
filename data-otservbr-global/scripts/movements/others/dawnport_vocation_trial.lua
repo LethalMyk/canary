@@ -279,6 +279,34 @@ local function setOutfit(player, outfit)
 end
 
 -- Dawnport trial tiles step event
+-- Apply the same vocation trial effects from either the floor tile or the tutorial card.
+function applyTutorialVocation(player, vocationId)
+	if not player or player:getLevel() >= 20 then
+		return false
+	end
+
+	local town = player:getTown()
+	
+
+	for _, trial in pairs(vocationTrials) do
+		if trial.vocation.id == vocationId then
+			if player:getVocation():getId() == vocationId then
+				return false
+			end
+
+			tileStep(player, trial)
+			player:changeVocation(trial.vocation.id)
+			removeItems(player)
+			addItems(player, trial.items)
+			setOutfit(player, trial.vocation.outfit)
+			player:getPosition():sendMagicEffect(CONST_ME_BLOCKHIT)
+			return true
+		end
+	end
+
+	return false
+end
+
 local dawnportVocationTrial = MoveEvent()
 
 function dawnportVocationTrial.onStepIn(creature, item, position, fromPosition)
@@ -299,17 +327,7 @@ function dawnportVocationTrial.onStepIn(creature, item, position, fromPosition)
 		if player:getVocation():getId() == trial.vocation.id or player:getLevel() >= 20 then
 			return true
 		end
-		-- On step in the tile
-		tileStep(player, trial)
-		-- Change to new vocation, convert magic level and skills and set proper stats
-		player:changeVocation(trial.vocation.id)
-		-- Remove vocation trial equipment items
-		removeItems(player)
-		-- Add player item
-		addItems(player, trial.items)
-		-- Change outfit
-		setOutfit(player, trial.vocation.outfit)
-		player:getPosition():sendMagicEffect(CONST_ME_BLOCKHIT)
+		applyTutorialVocation(player, trial.vocation.id)
 		return true
 	end
 	return true
